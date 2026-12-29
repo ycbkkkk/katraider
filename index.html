@@ -29,21 +29,13 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1
 <div id="hint">◀ ▶ 방향 조절　주황 버튼: 부스터</div>
 <div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><button class="ctrl" id="boost">BOOST</button></div>
 <div id="join"><div class="card">
-<h1>🏎️ KART RACER 3D</h1><p>터치로 조종하는 3D 카트 레이싱 데모입니다. 방 코드를 공유하면 같은 방의 플레이어와 달릴 수 있습니다.</p>
+<h1>🏎️ KART RACER 3D</h1><p>터치로 조종하는 3D 1인용 카트 레이싱 게임입니다. 혼자 트랙을 달리며 기록을 세워 보세요.</p>
 <label>플레이어 이름</label><input id="nickname" maxlength="12" value="레이서">
-<label>방 코드 (비워두면 혼자 연습)</label><input id="room" maxlength="16" placeholder="예: RACE123">
-<div class="row"><button id="practice">혼자 연습</button><button id="online">온라인 참가</button></div>
-<p style="font-size:11px">온라인 기능을 사용하려면 코드 아래 안내대로 Firebase 설정이 필요합니다. 설정 전에도 연습 모드는 바로 실행됩니다.</p>
-<button id="start">게임 시작</button>
+<p style="font-size:12px">1인용 모드 · 서버나 Firebase 설정이 필요하지 않습니다.</p><button id="start">게임 시작</button>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// 1) 온라인 멀티플레이를 쓰려면 Firebase 웹 앱 설정을 아래 객체에 붙여 넣으세요.
-const FIREBASE_CONFIG = null; // 예: {apiKey:"...",authDomain:"...",databaseURL:"...",projectId:"...",appId:"..."}
-let db=null, roomRef=null, myRef=null, online=false, playerId=Math.random().toString(36).slice(2,9);
-const $=id=>document.getElementById(id);
+let nickname="레이서";
 let scene,camera,renderer,clock,car,trackGroup,remoteCars={},keys={left:false,right:false,boost:false};
 let x=0,velocity=0,steer=0,elapsed=0,lap=1,lapProgress=0,finished=false,started=false;
 const peers={}; let mode="practice",nickname="레이서",roomCode="";
@@ -95,15 +87,7 @@ function updateCar(dt){
  camera.position.lerp(target,Math.min(1,dt*4));camera.lookAt(car.position.x,0,car.position.z);
  $("speed").textContent=Math.round(velocity*4);$("lap").textContent=`랩 ${lap}/3`;$("time").textContent=elapsed.toFixed(1);
 }
-function updatePeers(){
- for(const [id,p] of Object.entries(peers)){if(id===playerId)continue;
-  if(!remoteCars[id]){remoteCars[id]=makeKart(0x43a7ff);scene.add(remoteCars[id])}
-  const a=angleForProgress(((Number(p.progress)||0)*3)%1),r=24+(Number(p.x)||0);
-  remoteCars[id].position.set(Math.cos(a)*r,.12,Math.sin(a)*r);remoteCars[id].rotation.y=-a+Math.PI/2;
- }
- for(const id of Object.keys(remoteCars))if(!peers[id]){scene.remove(remoteCars[id]);delete remoteCars[id]}
- $("rank").textContent=1+Object.values(peers).filter(p=>(p.progress||0)>(lap-1+lapProgress)/3).length;
-}
+function updatePeers(){ $("rank").textContent="1인용"; }
 let syncTimer=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(started){elapsed+=dt;updateCar(dt);syncTimer+=dt;if(online&&syncTimer>.12){syncTimer=0;myRef?.update({name:nickname,progress:(lap-1+lapProgress)/3,x,updated:Date.now()}).catch(()=>{})}}
  updatePeers();renderer.render(scene,camera)}
